@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2d6a4f" />
+  <meta name="description" content="Çevrimdışı Kur'an ve çoklu meal karşılaştırma okuyucusu (PWA)." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kur'an & Meal" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+  <title>Kur'an & Meal — Çevrimdışı Çoklu Meal Okuyucu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-2: #efece4;
+      --text: #1e2421;
+      --muted: #5c6660;
+      --border: #ded9ce;
+      --accent: #2d6a4f;
+      --accent-soft: #e6f2ec;
+      --accent-text: #ffffff;
+      --danger: #b42318;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(24, 32, 28, 0.06);
+      --ar-size: 32px;
+      --tr-size: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121614;
+      --surface: #1a201d;
+      --surface-2: #222a26;
+      --text: #eef2ef;
+      --muted: #9aa6a0;
+      --border: #2c3631;
+      --accent: #52b788;
+      --accent-soft: #1d352a;
+      --accent-text: #0d1511;
+      --danger: #f97066;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { border-color: var(--accent); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    button.active-tab {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.danger-btn {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    button.danger-btn:hover {
+      border-color: var(--danger);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .nav-modes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meal-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      justify-content: flex-end;
+    }
+
+    .meal-switcher select {
+      min-width: 185px;
+      max-width: 100%;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .ayah-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .ayah-card.saved {
+      border-left: 4px solid var(--accent);
+    }
+
+    .ayah-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .ayah-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .arabic-text {
+      font-family: 'Scheherazade New', serif;
+      font-size: var(--ar-size);
+      line-height: 2.1;
+      direction: rtl;
+      text-align: right;
+      margin: 8px 0 14px;
+      word-spacing: 2px;
+    }
+
+    .translations-stack {
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meal-entry-row {
+      font-size: var(--tr-size);
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meal-entry-row.active-meal-row {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .translation-source {
+      display: inline-block;
+      font-size: 0.76rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .translation-empty {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .drawer {
+      display: none;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .io-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .io-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .io-box p {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .meal-library-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .meal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+    }
+
+    .meal-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meal-item-title {
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meal-item-meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .range-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 18, 15, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .welcome-backdrop.open {
+      display: flex;
+    }
+
+    .welcome-modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+    }
+
+    .welcome-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+    }
+
+    .welcome-header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .guide-steps {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .guide-steps h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .guide-steps ol {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.87rem;
+      color: var(--text);
+    }
+
+    .welcome-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .meal-switcher {
+        justify-content: flex-start;
+      }
+      .welcome-modal {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Kur'an & Meal</h1>
+        <span class="badge">PWA • Çevrimdışı Çoklu Meal</span>
+      </div>
+      <div class="actions">
+        <button id="openWelcomeBtn" class="soft">Rehber / Kaydet</button>
+        <button id="toggleFilesBtn" class="soft">Dosyalar / Yedek</button>
+        <button id="toggleSavedBtn">Kaydedilenler (<span id="savedCount">0</span>)</button>
+        <button id="toggleMealBtn">Meal: Açık</button>
+        <button id="themeBtn">Koyu Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DOSYA YÜKLEME / İNDİRME PANELİ -->
+    <section id="filesDrawer" class="panel drawer">
+      <div class="status-strip">
+        <strong id="datasetStats">Yüklü Arapça Ayet: 7 • Kayıtlı Meal: 0</strong>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="exportFullBackupBtn" class="soft">Tam Yedek JSON İndir</button>
+          <button id="importFullBackupBtn">Tam Yedek Yükle</button>
+          <input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="resetStorageBtn" style="color: var(--danger);">Önbelleği Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="io-grid">
+        <!-- ARAPÇA JSON YÜKLE / İNDİR -->
+        <div class="io-box">
+          <h3>Arapça Kur'an JSON</h3>
+          <p><code>by_page/001.json</code> şemasındaki tek veya çoklu JSON dosyalarını seçip birleştirebilir veya mevcut Arapça veriyi JSON olarak indirebilirsin.</p>
+          <input id="arabicFileInput" type="file" accept=".json,application/json" multiple />
+          <div class="btn-row">
+            <button id="downloadArabicBtn" class="primary">Arapça JSON İndir</button>
+          </div>
+        </div>
+
+        <!-- ÇOKLU MEAL KÜTÜPHANESİ (JSON / TXT) -->
+        <div class="io-box">
+          <h3>Çoklu Meal Kütüphanesi (JSON / TXT)</h3>
+          <p>Yeni bir meal yüklediğinde öncekiler silinmez; kütüphaneye eklenir. İstediğin kadar meal yükleyip ayet kartlarında alt alta karşılaştırabilirsin.</p>
+          <input id="mealNameInput" type="text" placeholder="Yeni meal adı (boşsa dosyadan veya isimden alınır)" />
+          <div class="btn-row">
+            <input id="mealFileInput" type="file" accept=".json,.txt,application/json,text/plain" multiple />
+          </div>
+          <div class="btn-row">
+            <button id="downloadMealJsonBtn" class="primary">Aktif Meali JSON İndir</button>
+            <button id="downloadMealTxtBtn">Aktif Meali TXT İndir</button>
+          </div>
+          <div id="mealLibraryList" class="meal-library-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GEZİNME VE GÖRÜNÜM PANELİ -->
+    <section class="panel">
+      <div class="nav-modes">
+        <div class="mode-tabs">
+          <button data-mode="surah" class="mode-btn active-tab">Sure (1–114)</button>
+          <button data-mode="juz" class="mode-btn">Cüz (1–30)</button>
+          <button data-mode="page" class="mode-btn">Sayfa (1–604)</button>
+        </div>
+
+        <div class="meal-switcher">
+          <button id="compareToggleBtn" class="soft" type="button">Karşılaştırma: Alt Alta</button>
+          <label for="activeMealSelect" style="font-size:0.84rem; color:var(--muted);">Öncelikli Meal:</label>
+          <select id="activeMealSelect" aria-label="Öncelikli meal seç"></select>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div id="surahControl">
+          <select id="surahSelect" aria-label="Sure seç"></select>
+        </div>
+        <div id="juzControl" style="display:none;">
+          <select id="juzSelect" aria-label="Cüz seç"></select>
+        </div>
+        <div id="pageControl" style="display:none;">
+          <select id="pageSelect" aria-label="Sayfa seç"></select>
+        </div>
+
+        <div>
+          <input id="searchInput" type="text" placeholder="Arapça veya meallerde ara..." style="width:100%;" />
+        </div>
+
+        <div class="range-group">
+          <label for="arFontRange">Arapça Boyut: <span id="arFontLabel">32px</span></label>
+          <input id="arFontRange" type="range" min="22" max="52" value="32" />
+        </div>
+
+        <div class="range-group">
+          <label for="trFontRange">Meal Boyut: <span id="trFontLabel">16px</span></label>
+          <input id="trFontRange" type="range" min="13" max="26" value="16" />
+        </div>
+      </div>
+
+      <div class="pager">
+        <button id="prevBtn">← Önceki</button>
+        <strong id="currentHeading">1. Fâtiha Sûresi • Sayfa 1 • Cüz 1</strong>
+        <button id="nextBtn">Sonraki →</button>
+      </div>
+    </section>
+
+    <!-- AYET LİSTESİ -->
+    <section id="ayahList"></section>
+  </main>
+
+  <!-- KARŞILAMA PENCERESİ -->
+  <div id="welcomeModalBackdrop" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-modal">
+      <div class="welcome-header">
+        <div>
+          <h2 id="welcomeTitle">Kur'an & Meal Uygulamasına Hoş Geldiniz</h2>
+          <p>Tamamen çevrimdışı çalışan, çoklu meal karşılaştırmalı kişisel çalışma ve okuma alanı.</p>
+        </div>
+        <button id="closeWelcomeXBtn" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="guide-steps">
+        <h3>Kullanma Tarifi</h3>
+        <ol>
+          <li><strong>Meal Dosyaları Yükleyin:</strong> <em>Dosyalar / Yedek</em> menüsünden tek veya birden fazla meal JSON/TXT dosyasını seçin. Yeni meal yüklediğinizde öncekiler silinmez; hepsi kütüphanede saklanır.</li>
+          <li><strong>Alt Alta Karşılaştırın:</strong> <em>Karşılaştırma: Alt Alta</em> modu açıkken her ayet kartında yüklediğiniz tüm mealler kaynak adıyla birlikte alt alta listelenir. İsterseniz tek bir öncelikli meal görünümüne geçebilirsiniz.</li>
+          <li><strong>Arapça Metin & Arama:</strong> <code>by_page/*.json</code> Arapça dosyalarını ekleyebilir; sure, cüz veya sayfa bazında gezinebilir ve Arapça ya da meal metinlerinde anlık arama yapabilirsiniz.</li>
+          <li><strong>Yedekleme ve Kaydetme:</strong> Beğendiğiniz ayetleri <em>Kaydet</em> ile işaretleyebilir, <em>Tam Yedek JSON İndir</em> ile tüm verilerinizi tek dosyada güvenle yedekleyebilirsiniz.</li>
+        </ol>
+      </div>
+
+      <p id="installHintText" style="margin:0; font-size:0.83rem; color:var(--muted);">
+        Tarayıcı destekliyorsa <strong>Uygulamayı Kaydet</strong> butonu uygulamayı cihazınıza PWA olarak kurar; desteklemiyorsa tarayıcı menüsünden <em>"Ana ekrana ekle"</em> veya <em>"Uygulamayı yükle"</em> seçeneğini kullanabilirsiniz.
+      </p>
+
+      <div class="welcome-footer">
+        <button id="installAppBtn" class="primary" type="button">Uygulamayı Kaydet</button>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="dontShowWelcomeBtn" type="button">Bir Daha Gösterme</button>
+          <button id="startReadingBtn" class="soft" type="button">Okumaya Başla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      ARABIC: "kuran_offline_arabic_v1",
+      MEALS_LIB: "kuran_offline_meals_lib_v1",
+      ACTIVE_MEAL_ID: "kuran_offline_active_meal_v1",
+      SAVED: "kuran_offline_saved_v1",
+      PREFS: "kuran_offline_prefs_v1",
+      WELCOME_DISMISSED: "kuran_offline_welcome_dismissed_v1"
+    };
+
+    const IDB_CONFIG = {
+      dbName: "KuranMealOfflineDB",
+      storeName: "kv_store",
+      version: 1
+    };
+
+    const SURAHS = [
+      [1,"Fâtiha",7],[2,"Bakara",286],[3,"Âl-i İmrân",200],[4,"Nisâ",176],[5,"Mâide",120],
+      [6,"En'âm",165],[7,"A'râf",206],[8,"Enfâl",75],[9,"Tevbe",129],[10,"Yûnus",109],
+      [11,"Hûd",123],[12,"Yûsuf",111],[13,"Ra'd",43],[14,"İbrâhîm",52],[15,"Hicr",99],
+      [16,"Nahl",128],[17,"İsrâ",111],[18,"Kehf",110],[19,"Meryem",98],[20,"Tâhâ",135],
+      [21,"Enbiyâ",112],[22,"Hac",78],[23,"Mü'minûn",118],[24,"Nûr",64],[25,"Furkân",77],
+      [26,"Şuarâ",227],[27,"Neml",93],[28,"Kasas",88],[29,"Ankebût",69],[30,"Rûm",60],
+      [31,"Lokmân",34],[32,"Secde",30],[33,"Ahzâb",73],[34,"Sebe'",54],[35,"Fâtır",45],
+      [36,"Yâsîn",83],[37,"Sâffât",182],[38,"Sâd",88],[39,"Zümer",75],[40,"Mü'min",85],
+      [41,"Fussilet",54],[42,"Şûrâ",53],[43,"Zuhruf",89],[44,"Duhân",59],[45,"Câsiye",37],
+      [46,"Ahkâf",35],[47,"Muhammed",38],[48,"Feth",29],[49,"Hucurât",18],[50,"Kâf",45],
+      [51,"Zâriyât",60],[52,"Tûr",49],[53,"Necm",62],[54,"Kamer",55],[55,"Rahmân",78],
+      [56,"Vâkıa",96],[57,"Hadîd",29],[58,"Mücâdele",22],[59,"Haşr",24],[60,"Mümtehine",13],
+      [61,"Saff",14],[62,"Cum'a",11],[63,"Münâfikûn",11],[64,"Teğâbün",18],[65,"Talâk",12],
+      [66,"Tahrîm",12],[67,"Mülk",30],[68,"Kalem",52],[69,"Hâkka",52],[70,"Meâric",44],
+      [71,"Nûh",28],[72,"Cin",28],[73,"Müzzemmil",20],[74,"Müddessir",56],[75,"Kıyâme",40],
+      [76,"İnsân",31],[77,"Mürselât",50],[78,"Nebe'",40],[79,"Nâziât",46],[80,"Abese",42],
+      [81,"Tekvîr",29],[82,"İnfitâr",19],[83,"Mutaffifîn",36],[84,"İnşikâk",25],[85,"Bürûc",22],
+      [86,"Târık",17],[87,"A'lâ",19],[88,"Ğâşiye",26],[89,"Fecr",30],[90,"Beled",20],
+      [91,"Şems",15],[92,"Leyl",21],[93,"Duhâ",11],[94,"İnşirâh",8],[95,"Tîn",8],
+      [96,"Alak",19],[97,"Kadir",5],[98,"Beyyine",8],[99,"Zilzâl",8],[100,"Âdiyât",11],
+      [101,"Kâria",11],[102,"Tekâsür",8],[103,"Asr",3],[104,"Hümeze",9],[105,"Fîl",5],
+      [106,"Kureyş",4],[107,"Mâûn",7],[108,"Kevser",3],[109,"Kâfirûn",6],[110,"Nasr",3],
+      [111,"Tebbet",5],[112,"İhlâs",4],[113,"Felak",5],[114,"Nâs",6]
+    ];
+
+    const INITIAL_ARABIC_PAGES = [
+      {
+        page: 1,
+        printed_page: 1,
+        juz: 1,
+        ayahs: [
+          { surah: 1, ayah: 1, sajda: false, text: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ", text_unicode: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحٖیمِ" },
+          { surah: 1, ayah: 2, sajda: false, text: "اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَم۪ينَۙ", text_unicode: "اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖینَۙ" },
+          { surah: 1, ayah: 3, sajda: false, text: "اَلرَّحْمٰنِ الرَّح۪يمِۙ", text_unicode: "اَلرَّحْمٰنِ الرَّحٖیمِۙ" },
+          { surah: 1, ayah: 4, sajda: false, text: "مَالِكِ يَوْمِ الدّ۪ينِۜ", text_unicode: "مَالِكِ یَوْمِ الدّٖینِؕ" },
+          { surah: 1, ayah: 5, sajda: false, text: "اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَع۪ينُۜ", text_unicode: "اِیَّاكَ نَعْبُدُ وَاِیَّاكَ نَسْتَعٖینُؕ" },
+          { surah: 1, ayah: 6, sajda: false, text: "اِهْدِنَا الصِّرَاطَ الْمُسْتَق۪يمَۙ", text_unicode: "اِهْدِنَا الصِّرَاطَ الْمُسْتَقٖیمَۙ" },
+          { surah: 1, ayah: 7, sajda: false, text: "صِرَاطَ الَّذ۪ينَ اَنْعَمْتَ عَلَيْهِمْۙ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّٓالّ۪ينَ", text_unicode: "صِرَاطَ الَّذٖینَ اَنْعَمْتَ عَلَیْهِمْۙ غَیْرِ الْمَغْضُوبِ عَلَیْهِمْ وَلَا الضَّٓالّٖینَ" }
+        ]
+      }
+    ];
+
+    const state = {
+      mode: "surah",
+      surah: 1,
+      juz: 1,
+      page: 1,
+      showMeal: true,
+      compareAllMeals: true,
+      showSavedOnly: false,
+      theme: "light",
+      arFont: 32,
+      trFont: 16,
+      search: "",
+      arabicAyahs: [],
+      meals: [],
+      activeMealId: ""
+    };
+
+    let deferredInstallPrompt = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function ayahKey(s, a) {
+      return `${Number(s)}:${Number(a)}`;
+    }
+
+    function slugify(str) {
+      return (str || "meal")
+        .toLowerCase()
+        .replace(/[^a-z0-9ğüşıöç]+/gi, "-")
+        .replace(/^-+|-+$/g, "") || "meal";
+    }
+
+    function setupPwa() {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installHintText").textContent = "Cihazınız doğrudan kurulumu destekliyor. 'Uygulamayı Kaydet' butonuna basarak kurabilirsiniz.";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      showToast("Uygulama cihazınıza kaydedildi.");
+    });
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("IDB yok"));
+        const req = indexedDB.open(IDB_CONFIG.dbName, IDB_CONFIG.version);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_CONFIG.storeName)) {
+            db.createObjectStore(IDB_CONFIG.storeName);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeStore(key, value) {
+      const serialized = JSON.stringify(value);
+      try {
+        localStorage.setItem(key, serialized);
+      } catch {
+        try {
+          const db = await openIDB();
+          const tx = db.transaction(IDB_CONFIG.storeName, "readwrite");
+          tx.objectStore(IDB_CONFIG.storeName).put(value, key);
+        } catch {}
+      }
+    }
+
+    async function readStore(key) {
+      const lsVal = localStorage.getItem(key);
+      if (lsVal !== null) {
+        return JSON.parse(lsVal);
+      }
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.storeName, "readonly");
+          const req = tx.objectStore(IDB_CONFIG.storeName).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function clearAllStores() {
+      Object.values(STORAGE_KEYS).forEach((k) => {
+        if (k !== STORAGE_KEYS.WELCOME_DISMISSED) localStorage.removeItem(k);
+      });
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_CONFIG.storeName, "readwrite");
+        tx.objectStore(IDB_CONFIG.storeName).clear();
+      } catch {}
+    }
+
+    function normalizeArabicData(raw) {
+      const list = [];
+      const pages = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.pages) ? raw.pages : [raw]);
+
+      for (const item of pages) {
+        if (!item) continue;
+        if (Array.isArray(item.ayahs)) {
+          const pageNo = Number(item.page || item.printed_page || 1);
+          const juzNo = Number(item.juz || 1);
+          for (const ay of item.ayahs) {
+            list.push({
+              surah: Number(ay.surah),
+              ayah: Number(ay.ayah),
+              page: Number(ay.page || pageNo),
+              juz: Number(ay.juz || juzNo),
+              sajda: Boolean(ay.sajda),
+              text: ay.text || "",
+              text_unicode: ay.text_unicode || ay.text || ""
+            });
+          }
+        } else if (Array.isArray(item.surahs)) {
+          const juzNo = Number(item.juz || item.number || 1);
+          for (const s of item.surahs) {
+            const surahNo = Number(s.number || s.surah);
+            for (const ay of (s.ayahs || [])) {
+              list.push({
+                surah: surahNo,
+                ayah: Number(ay.numberInSurah || ay.ayah),
+                page: Number(ay.page || 1),
+                juz: Number(ay.juz || juzNo),
+                sajda: Boolean(ay.sajda),
+                text: ay.text || "",
+                text_unicode: ay.text_unicode || ay.text || ""
+              });
+            }
+          }
+        } else if (item.surah && item.ayah) {
+          list.push({
+            surah: Number(item.surah),
+            ayah: Number(item.ayah),
+            page: Number(item.page || 1),
+            juz: Number(item.juz || 1),
+            sajda: Boolean(item.sajda),
+            text: item.text || "",
+            text_unicode: item.text_unicode || item.text || ""
+          });
+        }
+      }
+
+      const dedup = new Map();
+      for (const row of list) {
+        if (!row.surah || !row.ayah) continue;
+        const key = ayahKey(row.surah, row.ayah);
+        const prev = dedup.get(key);
+        dedup.set(key, {
+          ...prev,
+          ...row,
+          page: row.page || (prev && prev.page) || 1,
+          juz: row.juz || (prev && prev.juz) || 1
+        });
+      }
+
+      return Array.from(dedup.values()).sort((a, b) => (a.surah - b.surah) || (a.ayah - b.ayah));
+    }
+
+    function parseMealText(text, fileName) {
+      const trimmed = text.trim();
+      if (!trimmed) return { name: fileName || "Meal", map: {} };
+
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        const parsed = JSON.parse(trimmed);
+        const map = {};
+
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          if (Array.isArray(parsed.sures)) {
+            parsed.sures.forEach((sureObj, idx) => {
+              const surahNo = Number(sureObj.number || sureObj.surah || (idx + 1));
+              const ayetler = Array.isArray(sureObj.ayetler) ? sureObj.ayetler : [];
+              ayetler.forEach((ay, aIdx) => {
+                if (Array.isArray(ay)) {
+                  const ayahNo = Number(ay[0] || (aIdx + 1));
+                  const mealText = String(ay[1] ?? "").trim();
+                  if (surahNo && ayahNo && mealText) {
+                    map[ayahKey(surahNo, ayahNo)] = mealText;
+                  }
+                } else if (ay && typeof ay === "object") {
+                  const ayahNo = Number(ay.ayah || ay.number || (aIdx + 1));
+                  const mealText = String(ay.text || ay.meal || ay.translation || "").trim();
+                  if (surahNo && ayahNo && mealText) {
+                    map[ayahKey(surahNo, ayahNo)] = mealText;
+                  }
+                }
+              });
+            });
+          } else if (parsed.verses && typeof parsed.verses === "object") {
+            Object.assign(map, parsed.verses);
+          } else if (Array.isArray(parsed.ayahs)) {
+            for (const item of parsed.ayahs) {
+              if (item.surah && item.ayah) {
+                map[ayahKey(item.surah, item.ayah)] = String(item.translation || item.meal || item.text || "");
+              }
+            }
+          } else {
+            for (const [k, v] of Object.entries(parsed)) {
+              if (/^\d+:\d+$/.test(k)) map[k] = String(v);
+            }
+          }
+        } else if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item && item.surah && item.ayah) {
+              map[ayahKey(item.surah, item.ayah)] = String(item.translation || item.meal || item.text || "");
+            }
+          }
+        }
+
+        const cleanName = (parsed && typeof parsed.name === "string" && parsed.name.trim())
+          ? parsed.name.trim()
+          : (fileName || "Yerel Mealim");
+
+        return { name: cleanName, map };
+      }
+
+      const map = {};
+      for (const line of trimmed.split(/\r?\n/)) {
+        const m = line.match(/^(\d+)[:|](\d+)[:|\t]\s*(.+)$/);
+        if (m) {
+          map[ayahKey(m[1], m[2])] = m[3].trim();
+        }
+      }
+      return { name: fileName || "TXT Meal", map };
+    }
+
+    function getActiveMeal() {
+      return state.meals.find((m) => m.id === state.activeMealId) || state.meals[0] || null;
+    }
+
+    function getOrderedMealsForDisplay() {
+      if (!state.meals.length) return [];
+      if (!state.compareAllMeals) {
+        const active = getActiveMeal();
+        return active ? [active] : [];
+      }
+      const active = getActiveMeal();
+      if (!active) return [...state.meals];
+      return [active, ...state.meals.filter((m) => m.id !== active.id)];
+    }
+
+    function addMealEntry(name, map) {
+      const baseName = (name || "Adsız Meal").trim();
+      let candidateName = baseName;
+      let counter = 2;
+      const lowerNames = new Set(state.meals.map((m) => m.name.toLowerCase()));
+      while (lowerNames.has(candidateName.toLowerCase())) {
+        candidateName = `${baseName} (${counter})`;
+        counter++;
+      }
+
+      const created = {
+        id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: candidateName,
+        map: { ...map },
+        updatedAt: new Date().toISOString()
+      };
+      state.meals.push(created);
+      state.activeMealId = created.id;
+      return created;
+    }
+
+    async function loadAllFromStorage() {
+      const rawAr = await readStore(STORAGE_KEYS.ARABIC);
+      state.arabicAyahs = Array.isArray(rawAr) && rawAr.length
+        ? rawAr
+        : normalizeArabicData(INITIAL_ARABIC_PAGES);
+
+      const rawMeals = await readStore(STORAGE_KEYS.MEALS_LIB);
+      state.meals = Array.isArray(rawMeals) ? rawMeals : [];
+
+      const activeId = await readStore(STORAGE_KEYS.ACTIVE_MEAL_ID);
+      if (activeId && state.meals.some((m) => m.id === activeId)) {
+        state.activeMealId = activeId;
+      } else {
+        state.activeMealId = state.meals[0] ? state.meals[0].id : "";
+      }
+
+      const rawPrefs = await readStore(STORAGE_KEYS.PREFS);
+      if (rawPrefs && typeof rawPrefs === "object") {
+        Object.assign(state, rawPrefs);
+      }
+    }
+
+    async function saveArabicToStorage() {
+      await writeStore(STORAGE_KEYS.ARABIC, state.arabicAyahs);
+    }
+
+    async function saveMealsToStorage() {
+      await writeStore(STORAGE_KEYS.MEALS_LIB, state.meals);
+      await writeStore(STORAGE_KEYS.ACTIVE_MEAL_ID, state.activeMealId);
+    }
+
+    async function savePrefsToStorage() {
+      await writeStore(STORAGE_KEYS.PREFS, {
+        mode: state.mode,
+        surah: state.surah,
+        juz: state.juz,
+        page: state.page,
+        showMeal: state.showMeal,
+        compareAllMeals: state.compareAllMeals,
+        theme: state.theme,
+        arFont: state.arFont,
+        trFont: state.trFont
+      });
+    }
+
+    function getSavedSet() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function toggleSaved(key) {
+      const s = getSavedSet();
+      if (s.has(key)) s.delete(key);
+      else s.add(key);
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(Array.from(s)));
+      } catch {}
+      render();
+    }
+
+    function populateSelectors() {
+      $("surahSelect").innerHTML = SURAHS.map(
+        ([no, name, count]) => `<option value="${no}">${no}. ${name} (${count})</option>`
+      ).join("");
+
+      $("juzSelect").innerHTML = Array.from({ length: 30 }, (_, i) => i + 1)
+        .map((j) => `<option value="${j}">${j}. Cüz</option>`)
+        .join("");
+
+      $("pageSelect").innerHTML = Array.from({ length: 604 }, (_, i) => i + 1)
+        .map((p) => `<option value="${p}">Sayfa ${p}</option>`)
+        .join("");
+
+      if (!state.meals.length) {
+        $("activeMealSelect").innerHTML = `<option value="">Meal yüklenmedi</option>`;
+      } else {
+        $("activeMealSelect").innerHTML = state.meals
+          .map((m) => `<option value="${m.id}">${m.name} (${Object.keys(m.map || {}).length})</option>`)
+          .join("");
+        $("activeMealSelect").value = state.activeMealId;
+      }
+
+      $("surahSelect").value = String(state.surah);
+      $("juzSelect").value = String(state.juz);
+      $("pageSelect").value = String(state.page);
+      $("arFontRange").value = String(state.arFont);
+      $("trFontRange").value = String(state.trFont);
+    }
+
+    function renderMealLibraryList() {
+      const box = $("mealLibraryList");
+      if (!state.meals.length) {
+        box.innerHTML = `<div class="meal-item"><span class="meal-item-meta">Henüz kayıtlı meal dosyası yok.</span></div>`;
+        return;
+      }
+
+      box.innerHTML = state.meals.map((m) => {
+        const isCurrent = m.id === state.activeMealId;
+        const count = Object.keys(m.map || {}).length;
+        return `
+          <div class="meal-item">
+            <div class="meal-item-left">
+              <div class="meal-item-title" data-select-meal="${m.id}" title="${m.name}">
+                ${isCurrent ? "★ " : "○ "}${m.name}
+              </div>
+              <span class="meal-item-meta">(${count} ayet)</span>
+            </div>
+            <button type="button" class="danger-btn" data-delete-meal="${m.id}">Sil</button>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll("[data-select-meal]").forEach((el) => {
+        el.addEventListener("click", async () => {
+          state.activeMealId = el.dataset.selectMeal;
+          await saveMealsToStorage();
+          populateSelectors();
+          render();
+          showToast(`Öncelikli meal: ${getActiveMeal()?.name || ""}`);
+        });
+      });
+
+      box.querySelectorAll("[data-delete-meal]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.deleteMeal;
+          const target = state.meals.find((m) => m.id === id);
+          state.meals = state.meals.filter((m) => m.id !== id);
+          if (state.activeMealId === id) {
+            state.activeMealId = state.meals[0] ? state.meals[0].id : "";
+          }
+          await saveMealsToStorage();
+          populateSelectors();
+          render();
+          showToast(`"${target?.name || "Meal"}" kütüphaneden silindi.`);
+        });
+      });
+    }
+
+    function applyThemeAndFonts() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.style.setProperty("--ar-size", `${state.arFont}px`);
+      document.documentElement.style.setProperty("--tr-size", `${state.trFont}px`);
+      $("arFontLabel").textContent = `${state.arFont}px`;
+      $("trFontLabel").textContent = `${state.trFont}px`;
+      $("themeBtn").textContent = state.theme === "dark" ? "Açık Tema" : "Koyu Tema";
+      $("toggleMealBtn").textContent = state.showMeal ? "Meal: Açık" : "Meal: Kapalı";
+      $("compareToggleBtn").textContent = state.compareAllMeals ? "Karşılaştırma: Alt Alta" : "Karşılaştırma: Tek Meal";
+      $("compareToggleBtn").classList.toggle("active-tab", state.compareAllMeals);
+    }
+
+    function normalizeArabicForSearch(str) {
+      if (!str) return "";
+      return String(str)
+        .toLowerCase()
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(/\u0640/g, "")
+        .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+        .replace(/\u0649/g, "\u064A")
+        .replace(/\u06A9/g, "\u0643")
+        .replace(/\u06CC/g, "\u064A")
+        .replace(/\u0629/g, "\u0647")
+        .replace(/\u0624/g, "\u0648")
+        .replace(/\u0626/g, "\u064A")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getFilteredAyahs() {
+      const saved = getSavedSet();
+      const visibleMeals = getOrderedMealsForDisplay();
+      let list = state.arabicAyahs;
+
+      if (state.showSavedOnly) {
+        list = list.filter((a) => saved.has(ayahKey(a.surah, a.ayah)));
+      } else if (state.mode === "surah") {
+        list = list.filter((a) => a.surah === state.surah);
+      } else if (state.mode === "juz") {
+        list = list.filter((a) => a.juz === state.juz);
+      } else if (state.mode === "page") {
+        list = list.filter((a) => a.page === state.page);
+      }
+
+      const rawQ = state.search.trim();
+      if (rawQ) {
+        const qLower = rawQ.toLowerCase();
+        const qArabicNorm = normalizeArabicForSearch(rawQ);
+        list = list.filter((a) => {
+          const k = ayahKey(a.surah, a.ayah);
+          const arRaw = (a.text_unicode || a.text || "");
+          const arMatch = qArabicNorm
+            ? normalizeArabicForSearch(arRaw).includes(qArabicNorm)
+            : arRaw.toLowerCase().includes(qLower);
+          const anyMealMatch = visibleMeals.some((m) => ((m.map && m.map[k]) || "").toLowerCase().includes(qLower));
+          return arMatch || anyMealMatch;
+        });
+      }
+
+      return list;
+    }
+
+    function renderAyahMealsHtml(key) {
+      if (!state.showMeal) return "";
+      const mealsToShow = getOrderedMealsForDisplay();
+
+      if (!mealsToShow.length) {
+        return `<div class="translation-empty">Bu ayet (${key}) için henüz meal dosyası yüklenmemiş.</div>`;
+      }
+
+      const rows = mealsToShow.map((m) => {
+        const text = (m.map && m.map[key]) ? m.map[key] : "";
+        const isPrimary = m.id === state.activeMealId;
+        return `
+          <div class="meal-entry-row ${isPrimary ? "active-meal-row" : ""}">
+            <span class="translation-source">${m.name}${isPrimary ? " • Öncelikli" : ""}</span><br>
+            ${text ? text : `<span style="color:var(--muted); font-style:italic;">Bu mealde bu ayet kaydı bulunamadı.</span>`}
+          </div>`;
+      }).join("");
+
+      return `<div class="translations-stack">${rows}</div>`;
+    }
+
+    function render() {
+      applyThemeAndFonts();
+      renderMealLibraryList();
+
+      const saved = getSavedSet();
+      const activeMeal = getActiveMeal();
+      const totalVersesInActive = activeMeal ? Object.keys(activeMeal.map || {}).length : 0;
+
+      $("savedCount").textContent = String(saved.size);
+      $("datasetStats").textContent =
+        `Yüklü Arapça Ayet: ${state.arabicAyahs.length} • Kayıtlı Meal: ${state.meals.length} (Öncelikli: ${activeMeal ? activeMeal.name : "Yok"}, ${totalVersesInActive} ayet)`;
+
+      $("surahControl").style.display = state.mode === "surah" ? "" : "none";
+      $("juzControl").style.display = state.mode === "juz" ? "" : "none";
+      $("pageControl").style.display = state.mode === "page" ? "" : "none";
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.classList.toggle("active-tab", btn.dataset.mode === state.mode);
+      });
+
+      if (state.showSavedOnly) {
+        $("currentHeading").textContent = `Kaydedilen Ayetler (${saved.size})`;
+      } else if (state.mode === "surah") {
+        const s = SURAHS[state.surah - 1] || [1, "Fâtiha", 7];
+        $("currentHeading").textContent = `${s[0]}. ${s[1]} Sûresi (${s[2]} ayet)`;
+      } else if (state.mode === "juz") {
+        $("currentHeading").textContent = `${state.juz}. Cüz`;
+      } else {
+        $("currentHeading").textContent = `Sayfa ${state.page}`;
+      }
+
+      const ayahs = getFilteredAyahs();
+      const container = $("ayahList");
+
+      if (!ayahs.length) {
+        container.innerHTML = `
+          <div class="panel empty-state">
+            <p>Bu görünüm için henüz ayet bulunmuyor.</p>
+            <p>Üstteki <strong>Dosyalar / Yedek</strong> panelinden <code>by_page/*.json</code> veya meal JSON dosyaları yükleyebilirsin.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = ayahs.map((a) => {
+        const key = ayahKey(a.surah, a.ayah);
+        const sName = (SURAHS[a.surah - 1] && SURAHS[a.surah - 1][1]) || `${a.surah}. Sure`;
+        const isSaved = saved.has(key);
+
+        return `
+          <article class="ayah-card ${isSaved ? "saved" : ""}">
+            <div class="ayah-meta">
+              <div class="ayah-keys">
+                <span class="chip">${sName} • ${a.surah}:${a.ayah}</span>
+                <span class="chip">Sayfa ${a.page || 1}</span>
+                <span class="chip">${a.juz || 1}. Cüz</span>
+                ${a.sajda ? `<span class="chip">Secde</span>` : ""}
+              </div>
+              <button data-save-key="${key}">${isSaved ? "★ Kaydedildi" : "☆ Kaydet"}</button>
+            </div>
+            <div class="arabic-text">${a.text_unicode || a.text || ""}</div>
+            ${renderAyahMealsHtml(key)}
+          </article>`;
+      }).join("");
+
+      container.querySelectorAll("[data-save-key]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSaved(btn.dataset.saveKey));
+      });
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openWelcomeModal() {
+      $("welcomeModalBackdrop").classList.add("open");
+    }
+
+    function closeWelcomeModal() {
+      $("welcomeModalBackdrop").classList.remove("open");
+    }
+
+    $("openWelcomeBtn").addEventListener("click", openWelcomeModal);
+    $("closeWelcomeXBtn").addEventListener("click", closeWelcomeModal);
+    $("startReadingBtn").addEventListener("click", closeWelcomeModal);
+
+    $("dontShowWelcomeBtn").addEventListener("click", () => {
+      try {
+        localStorage.setItem(STORAGE_KEYS.WELCOME_DISMISSED, "1");
+      } catch {}
+      closeWelcomeModal();
+      showToast("Karşılama penceresi gizlendi (üst menüden tekrar açabilirsiniz).");
+    });
+
+    $("welcomeModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("welcomeModalBackdrop")) closeWelcomeModal();
+    });
+
+    $("installAppBtn").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Uygulama kurulumu başlatıldı.");
+        } else {
+          showToast("Kurulum penceresi kapatıldı.");
+        }
+      } else {
+        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          showToast("Uygulama zaten cihazınızda yüklü çalışıyor.");
+        } else {
+          showToast("Tarayıcı menüsünden 'Ana ekrana ekle' veya 'Uygulamayı yükle' seçeneğini kullanabilirsiniz.");
+        }
+      }
+    });
+
+    $("toggleFilesBtn").addEventListener("click", () => {
+      $("filesDrawer").classList.toggle("open");
+    });
+
+    $("toggleSavedBtn").addEventListener("click", () => {
+      state.showSavedOnly = !state.showSavedOnly;
+      $("toggleSavedBtn").classList.toggle("active-tab", state.showSavedOnly);
+      render();
+    });
+
+    $("toggleMealBtn").addEventListener("click", async () => {
+      state.showMeal = !state.showMeal;
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("compareToggleBtn").addEventListener("click", async () => {
+      state.compareAllMeals = !state.compareAllMeals;
+      await savePrefsToStorage();
+      render();
+      showToast(state.compareAllMeals ? "Tüm yüklü mealler alt alta karşılaştırılıyor." : "Yalnızca öncelikli meal gösteriliyor.");
+    });
+
+    $("themeBtn").addEventListener("click", async () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("activeMealSelect").addEventListener("change", async (e) => {
+      state.activeMealId = e.target.value;
+      await saveMealsToStorage();
+      populateSelectors();
+      render();
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        state.mode = btn.dataset.mode;
+        state.showSavedOnly = false;
+        $("toggleSavedBtn").classList.remove("active-tab");
+        await savePrefsToStorage();
+        render();
+      });
+    });
+
+    $("surahSelect").addEventListener("change", async (e) => {
+      state.surah = Number(e.target.value);
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("juzSelect").addEventListener("change", async (e) => {
+      state.juz = Number(e.target.value);
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("pageSelect").addEventListener("change", async (e) => {
+      state.page = Number(e.target.value);
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    $("arFontRange").addEventListener("input", async (e) => {
+      state.arFont = Number(e.target.value);
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("trFontRange").addEventListener("input", async (e) => {
+      state.trFont = Number(e.target.value);
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("prevBtn").addEventListener("click", async () => {
+      if (state.mode === "surah") state.surah = Math.max(1, state.surah - 1);
+      else if (state.mode === "juz") state.juz = Math.max(1, state.juz - 1);
+      else if (state.mode === "page") state.page = Math.max(1, state.page - 1);
+      populateSelectors();
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("nextBtn").addEventListener("click", async () => {
+      if (state.mode === "surah") state.surah = Math.min(114, state.surah + 1);
+      else if (state.mode === "juz") state.juz = Math.min(30, state.juz + 1);
+      else if (state.mode === "page") state.page = Math.min(604, state.page + 1);
+      populateSelectors();
+      await savePrefsToStorage();
+      render();
+    });
+
+    $("arabicFileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const mergedMap = new Map(state.arabicAyahs.map((a) => [ayahKey(a.surah, a.ayah), a]));
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const rows = normalizeArabicData(parsed);
+          for (const r of rows) {
+            mergedMap.set(ayahKey(r.surah, r.ayah), r);
+            addedCount++;
+          }
+        } catch {
+          showToast(`${file.name} okunamadı.`);
+        }
+      }
+
+      state.arabicAyahs = Array.from(mergedMap.values()).sort((a, b) => (a.surah - b.surah) || (a.ayah - b.ayah));
+      await saveArabicToStorage();
+      render();
+      showToast(`Arapça veri güncellendi (${addedCount} kayıt işlendi).`);
+      e.target.value = "";
+    });
+
+    $("downloadArabicBtn").addEventListener("click", () => {
+      downloadFile(
+        "kuran-arapca-yedek.json",
+        JSON.stringify(state.arabicAyahs, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("Arapça JSON indirildi.");
+    });
+
+    $("mealFileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const customName = $("mealNameInput").value.trim();
+      let loadedMealsCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const baseName = file.name.replace(/\.(json|txt)$/i, "");
+          const parsed = parseMealText(text, baseName);
+          const finalName = (files.length === 1 && customName) ? customName : parsed.name;
+          addMealEntry(finalName, parsed.map);
+          loadedMealsCount++;
+        } catch {
+          showToast(`${file.name} işlenemedi.`);
+        }
+      }
+
+      if (loadedMealsCount > 0) {
+        $("mealNameInput").value = "";
+        await saveMealsToStorage();
+        populateSelectors();
+        render();
+        showToast(`${loadedMealsCount} meal eklendi (toplam ${state.meals.length} meal).`);
+      }
+      e.target.value = "";
+    });
+
+    $("downloadMealJsonBtn").addEventListener("click", () => {
+      const active = getActiveMeal();
+      if (!active) {
+        showToast("İndirilecek aktif meal bulunamadı.");
+        return;
+      }
+      const payload = {
+        name: active.name,
+        exportedAt: new Date().toISOString(),
+        verses: active.map
+      };
+      downloadFile(
+        `${slugify(active.name)}-meal.json`,
+        JSON.stringify(payload, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast(`"${active.name}" JSON olarak indirildi.`);
+    });
+
+    $("downloadMealTxtBtn").addEventListener("click", () => {
+      const active = getActiveMeal();
+      if (!active) {
+        showToast("İndirilecek aktif meal bulunamadı.");
+        return;
+      }
+      const lines = Object.entries(active.map || {})
+        .sort(([k1], [k2]) => {
+          const [s1, a1] = k1.split(":").map(Number);
+          const [s2, a2] = k2.split(":").map(Number);
+          return (s1 - s2) || (a1 - a2);
+        })
+        .map(([k, v]) => `${k}: ${v}`);
+
+      downloadFile(
+        `${slugify(active.name)}-meal.txt`,
+        lines.join("\n"),
+        "text/plain;charset=utf-8"
+      );
+      showToast(`"${active.name}" TXT olarak indirildi.`);
+    });
+
+    $("exportFullBackupBtn").addEventListener("click", () => {
+      const backup = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        arabicAyahs: state.arabicAyahs,
+        meals: state.meals,
+        activeMealId: state.activeMealId,
+        saved: Array.from(getSavedSet()),
+        prefs: {
+          mode: state.mode,
+          surah: state.surah,
+          juz: state.juz,
+          page: state.page,
+          showMeal: state.showMeal,
+          compareAllMeals: state.compareAllMeals,
+          theme: state.theme,
+          arFont: state.arFont,
+          trFont: state.trFont
+        }
+      };
+      downloadFile(
+        "kuran-meal-tam-yedek.json",
+        JSON.stringify(backup, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("Tam yedek JSON indirildi.");
+    });
+
+    $("importFullBackupBtn").addEventListener("click", () => {
+      $("fullBackupInput").click();
+    });
+
+    $("fullBackupInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.arabicAyahs) && data.arabicAyahs.length) {
+          state.arabicAyahs = data.arabicAyahs;
+          await saveArabicToStorage();
+        }
+        if (Array.isArray(data.meals)) {
+          state.meals = data.meals;
+          state.activeMealId = data.activeMealId || (state.meals[0] ? state.meals[0].id : "");
+          await saveMealsToStorage();
+        }
+        if (Array.isArray(data.saved)) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(data.saved));
+          } catch {}
+        }
+        if (data.prefs && typeof data.prefs === "object") {
+          Object.assign(state, data.prefs);
+          await savePrefsToStorage();
+        }
+        populateSelectors();
+        render();
+        showToast("Tam yedek başarıyla geri yüklendi.");
+      } catch {
+        showToast("Yedek dosyası okunamadı.");
+      }
+      e.target.value = "";
+    });
+
+    $("resetStorageBtn").addEventListener("click", async () => {
+      await clearAllStores();
+      state.meals = [];
+      state.activeMealId = "";
+      state.showSavedOnly = false;
+      $("toggleSavedBtn").classList.remove("active-tab");
+      await loadAllFromStorage();
+      populateSelectors();
+      render();
+      showToast("Yerel önbellek sıfırlandı.");
+    });
+
+    (async function init() {
+      setupPwa();
+      await loadAllFromStorage();
+      populateSelectors();
+      render();
+
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem(STORAGE_KEYS.WELCOME_DISMISSED) === "1";
+      } catch {}
+      if (!dismissed) {
+        openWelcomeModal();
+      }
+    })();
+  </script>
+</body>
+</html>

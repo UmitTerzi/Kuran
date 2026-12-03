@@ -1,0 +1,33 @@
+{
+  "name": "Kur'an & Meal — Çoklu Meal Okuyucu",
+  "short_name": "Kur'an & Meal",
+  "description": "Çevrimdışı Kur'an ve çoklu meal karşılaştırma uygulaması.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5f0",
+  "theme_color": "#2d6a4f",
+  "lang": "tr",
+  "categories": ["books", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
