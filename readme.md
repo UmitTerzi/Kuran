@@ -86,4 +86,4 @@ Dosyaları (klasör yapısını koruyarak) **GitHub Pages**, **Cloudflare Pages*
 
 ## Lisans
 
-Bu projeyi kendi ihtiyaçlarınıza göre düzenleyebilir ve dağıtabilirsiniz; repo köküne tercih ettiğiniz lisansı (örneğin `MIT`) ekleyebilirsiniz.
+Herhangi bir lisans yoktur. Allah razı olsun demeniz yeterlidir.
