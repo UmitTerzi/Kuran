@@ -1,4 +1,4 @@
-const CACHE_NAME = "kuran-meal-pwa-v1";
+const CACHE_NAME = "kuran-meal-pwa-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -46,6 +46,22 @@ self.addEventListener("fetch", (event) => {
           .catch(() => cached);
         return cached || fetched;
       })
+    );
+    return;
+  }
+
+  // Sayfa (HTML) istekleri: önce ağ, olmazsa önbellek (güncellemeler hemen görünsün)
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }

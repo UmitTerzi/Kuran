@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#2d6a4f" />
   <meta name="description" content="Çevrimdışı Kur'an ve çoklu meal karşılaştırma okuyucusu (PWA)." />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -526,21 +526,181 @@
         padding: 18px;
       }
     }
+
+    /* =====================================================
+       MOBİL ÖNCELİKLİ DÜZEN (v2)
+       Önce küçük ekran, sonra geniş ekran iyileştirmeleri
+       ===================================================== */
+    html { -webkit-text-size-adjust: 100%; }
+    body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    svg.i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+    button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
+
+    /* Üst çubuk: tek satır, ikon düğmeler */
+    header.topbar { padding-top: env(safe-area-inset-top, 0px); }
+    .topbar-inner { flex-wrap: nowrap; padding: 6px 10px 6px 14px; gap: 6px; }
+    .brand { min-width: 0; flex: 1; flex-wrap: nowrap; }
+    .brand h1 { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: none; white-space: nowrap; }
+    .actions { flex-wrap: nowrap; gap: 2px; flex-shrink: 0; }
+    .icon-btn { position: relative; min-width: 42px; height: 42px; padding: 0 9px; justify-content: center; background: transparent; border-color: transparent; }
+    .icon-btn:hover { border-color: var(--border); }
+    .icon-btn.active-tab { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .icon-btn .lbl { display: none; }
+    .count { font-size: 0.68rem; font-weight: 700; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .icon-btn .count { position: absolute; top: 3px; right: 1px; }
+    .icon-btn.active-tab .count { background: var(--accent-text); color: var(--accent); }
+    .count.zero { display: none; }
+
+    .container { padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px)); }
+    .panel { padding: 12px; margin-bottom: 12px; border-radius: 12px; }
+
+    /* Gezinme paneli */
+    .nav-panel { display: flex; flex-direction: column; gap: 10px; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 12px; margin: 0; }
+    .seg button { justify-content: center; min-height: 38px; padding: 6px 4px; font-weight: 600; background: transparent; border-color: transparent; }
+    .seg button.active-tab { background: var(--accent); color: var(--accent-text); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .nav-panel select, .nav-panel input[type="text"] { width: 100%; min-height: 44px; font-size: 16px; }
+    .pick-row select { font-weight: 600; text-overflow: ellipsis; }
+    .search-row { display: flex; gap: 8px; }
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+    .search-wrap input { padding-left: 38px !important; }
+    .tune-btn { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+    .tune-btn[aria-expanded="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Görünüm ayarları (açılır) */
+    .view-settings { display: none; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .view-settings.open { display: flex; }
+    .vs-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .vs-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    .vs-field select { width: 100%; min-height: 44px; font-size: 16px; }
+    #compareToggleBtn { width: 100%; justify-content: center; min-height: 44px; }
+    .range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .range-group { font-size: 0.8rem; }
+    input[type="range"] { width: 100%; margin: 0; height: 28px; accent-color: var(--accent); }
+
+    /* Ayet kartları */
+    #ayahList { scroll-margin-top: 64px; }
+    .ayah-card { padding: 14px; margin-bottom: 10px; border-radius: 12px; }
+    .ayah-meta { flex-wrap: nowrap; align-items: flex-start; margin-bottom: 4px; }
+    .ayah-keys { flex: 1; min-width: 0; gap: 5px; }
+    .chip { font-size: 0.74rem; padding: 1px 8px; }
+    .save-btn { flex-shrink: 0; min-width: 42px; height: 38px; padding: 0 10px; justify-content: center; font-size: 1.1rem; }
+    .save-btn .lbl { display: none; font-size: 0.85rem; }
+    .save-btn.on { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .arabic-text { line-height: 2; margin: 4px 0 12px; }
+    .meal-entry-row { padding: 9px 11px; line-height: 1.55; }
+
+    /* Alt gezinme çubuğu (başparmak erişimi) */
+    .pager-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--border); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: calc(12px + env(safe-area-inset-left, 0px)); padding-right: calc(12px + env(safe-area-inset-right, 0px)); box-shadow: 0 -4px 18px rgba(0,0,0,0.08); }
+    .pager { max-width: 956px; margin: 0 auto; padding: 0; border: 0; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+    .pager strong { text-align: center; font-size: 0.92rem; line-height: 1.25; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pager button { min-height: 44px; min-width: 48px; justify-content: center; }
+    .pager button .lbl { display: none; }
+
+    /* Dosyalar / Yedek paneli */
+    .io-grid { grid-template-columns: 1fr; }
+    .io-box input[type="text"] { width: 100%; font-size: 16px; }
+    .io-box input[type="file"] { width: 100%; font-size: 0.85rem; }
+    .btn-row button { flex: 1 1 auto; justify-content: center; min-height: 42px; }
+    .status-strip { flex-direction: column; }
+
+    .toast { left: 50%; right: auto; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); max-width: 90vw; text-align: center; transform: translate(-50%, 8px); }
+    .toast.show { transform: translate(-50%, 0); }
+
+    /* Karşılama penceresi: mobilde alttan açılan sayfa */
+    @media (max-width: 640px) {
+      .welcome-backdrop { align-items: flex-end; padding: 0; }
+      .welcome-modal { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+      .welcome-footer { flex-direction: column; align-items: stretch; }
+      .welcome-footer .btn-row { flex-direction: column; }
+      .welcome-footer button { width: 100%; justify-content: center; min-height: 44px; }
+    }
+
+    /* Çok dar ekranlar */
+    @media (max-width: 360px) {
+      .icon-btn { min-width: 38px; padding: 0 7px; }
+      .brand h1 { font-size: 0.95rem; }
+      .range-grid { gap: 10px; }
+    }
+
+    /* Tablet / masaüstü */
+    @media (min-width: 760px) {
+      .badge { display: inline-block; }
+      .topbar-inner { padding: 10px 16px; }
+      .icon-btn { padding: 0 12px; gap: 6px; border-color: var(--border); }
+      .icon-btn .lbl { display: inline; font-size: 0.88rem; }
+      .icon-btn .count { position: static; }
+      .count.zero { display: inline-flex; }
+      .container { padding: 18px 16px 100px; }
+      .panel { padding: 16px; }
+      .view-settings { display: flex; }
+      .tune-btn { display: none; }
+      .vs-grid { grid-template-columns: 1fr 1fr; }
+      .save-btn .lbl { display: inline; }
+      .save-btn { font-size: 0.9rem; }
+      .ayah-card { padding: 18px; }
+      .pager button .lbl { display: inline; }
+      .pager button { padding: 8px 16px; }
+      .io-grid { grid-template-columns: 1fr 1fr; }
+      .status-strip { flex-direction: row; }
+      .btn-row button { flex: 0 0 auto; }
+    }
+
+    /* =====================================================
+       v3: sıkı ayet listesi, vurgulama, bağlantı düğmeleri
+       ===================================================== */
+    #ayahList { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+    #ayahList:has(.empty-state) { background: none; border: 0; box-shadow: none; overflow: visible; }
+    .ayah-card { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; margin: 0; padding: 8px 12px 10px; }
+    .ayah-card:last-child { border-bottom: 0; }
+    .ayah-card.saved { box-shadow: inset 4px 0 0 var(--accent); background: var(--accent-soft); }
+    .ayah-meta { align-items: center; margin-bottom: 0; gap: 6px; }
+    .chip { font-size: 0.72rem; padding: 0 8px; line-height: 1.7; }
+    .save-btn { min-width: 36px; height: 32px; padding: 0 8px; background: transparent; border-color: transparent; }
+    .save-btn.on { background: transparent; color: var(--accent); }
+    .arabic-text { line-height: 1.8; margin: 0 0 6px; }
+    .translations-stack { padding-top: 6px; gap: 6px; }
+    .meal-entry-row { padding: 7px 10px; line-height: 1.5; }
+    @media (min-width: 760px) {
+      .ayah-card { padding: 10px 18px 12px; }
+      .save-btn { border-color: var(--border); }
+    }
+
+    mark.hl { background: rgba(255, 196, 0, 0.5); color: inherit; border-radius: 3px; padding: 0; }
+    .arabic-text mark.hl { border-radius: 0; }
+    [data-theme="dark"] mark.hl { background: rgba(255, 196, 0, 0.38); }
+
+    .link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .link-btn { flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 600; font-size: 0.9rem; text-align: center; }
+    .link-btn:active { transform: scale(0.98); }
+    .files-guide { border-color: var(--accent); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>Kur'an & Meal</h1>
-        <span class="badge">PWA • Çevrimdışı Çoklu Meal</span>
+        <h1>Kur'an &amp; Meal</h1>
+        <span class="badge">PWA • Çevrimdışı</span>
       </div>
-      <div class="actions">
-        <button id="openWelcomeBtn" class="soft">Rehber / Kaydet</button>
-        <button id="toggleFilesBtn" class="soft">Dosyalar / Yedek</button>
-        <button id="toggleSavedBtn">Kaydedilenler (<span id="savedCount">0</span>)</button>
-        <button id="toggleMealBtn">Meal: Açık</button>
-        <button id="themeBtn">Koyu Tema</button>
+      <div class="actions" role="toolbar" aria-label="Uygulama menüsü">
+        <button id="openWelcomeBtn" class="icon-btn" type="button" title="Rehber / Kaydet" aria-label="Rehber ve uygulamayı kaydet">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span class="lbl">Rehber</span>
+        </button>
+        <button id="toggleFilesBtn" class="icon-btn" type="button" title="Dosyalar / Yedek" aria-label="Dosyalar ve yedek">
+          <svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Dosyalar</span>
+        </button>
+        <button id="toggleSavedBtn" class="icon-btn" type="button" title="Kaydedilenler" aria-label="Kaydedilen ayetler">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="lbl">Kaydedilenler</span><span id="savedCount" class="count zero">0</span>
+        </button>
+        <button id="toggleMealBtn" class="icon-btn" type="button">
+          <span id="mealIco"></span><span id="mealLbl" class="lbl">Meal</span>
+        </button>
+        <button id="themeBtn" class="icon-btn" type="button">
+          <span id="themeIco"></span><span id="themeLbl" class="lbl">Tema</span>
+        </button>
       </div>
     </div>
   </header>
@@ -587,22 +747,14 @@
     </section>
 
     <!-- GEZİNME VE GÖRÜNÜM PANELİ -->
-    <section class="panel">
-      <div class="nav-modes">
-        <div class="mode-tabs">
-          <button data-mode="surah" class="mode-btn active-tab">Sure (1–114)</button>
-          <button data-mode="juz" class="mode-btn">Cüz (1–30)</button>
-          <button data-mode="page" class="mode-btn">Sayfa (1–604)</button>
-        </div>
-
-        <div class="meal-switcher">
-          <button id="compareToggleBtn" class="soft" type="button">Karşılaştırma: Alt Alta</button>
-          <label for="activeMealSelect" style="font-size:0.84rem; color:var(--muted);">Öncelikli Meal:</label>
-          <select id="activeMealSelect" aria-label="Öncelikli meal seç"></select>
-        </div>
+    <section class="panel nav-panel">
+      <div class="mode-tabs seg" role="tablist" aria-label="Gezinme türü">
+        <button data-mode="surah" class="mode-btn active-tab" type="button">Sure</button>
+        <button data-mode="juz" class="mode-btn" type="button">Cüz</button>
+        <button data-mode="page" class="mode-btn" type="button">Sayfa</button>
       </div>
 
-      <div class="controls-row">
+      <div class="pick-row">
         <div id="surahControl">
           <select id="surahSelect" aria-label="Sure seç"></select>
         </div>
@@ -612,32 +764,51 @@
         <div id="pageControl" style="display:none;">
           <select id="pageSelect" aria-label="Sayfa seç"></select>
         </div>
-
-        <div>
-          <input id="searchInput" type="text" placeholder="Arapça veya meallerde ara..." style="width:100%;" />
-        </div>
-
-        <div class="range-group">
-          <label for="arFontRange">Arapça Boyut: <span id="arFontLabel">32px</span></label>
-          <input id="arFontRange" type="range" min="22" max="52" value="32" />
-        </div>
-
-        <div class="range-group">
-          <label for="trFontRange">Meal Boyut: <span id="trFontLabel">16px</span></label>
-          <input id="trFontRange" type="range" min="13" max="26" value="16" />
-        </div>
       </div>
 
-      <div class="pager">
-        <button id="prevBtn">← Önceki</button>
-        <strong id="currentHeading">1. Fâtiha Sûresi • Sayfa 1 • Cüz 1</strong>
-        <button id="nextBtn">Sonraki →</button>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Arapça veya meal ara…" aria-label="Ara" />
+        </div>
+        <button id="tuneBtn" class="tune-btn" type="button" aria-expanded="false" aria-controls="viewSettings" title="Görünüm ayarları" aria-label="Görünüm ayarları">
+          <svg class="i" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        </button>
+      </div>
+
+      <div id="viewSettings" class="view-settings">
+        <div class="vs-grid">
+          <button id="compareToggleBtn" class="soft" type="button">Tüm mealler alt alta</button>
+          <div class="vs-field">
+            <label for="activeMealSelect">Öncelikli meal</label>
+            <select id="activeMealSelect" aria-label="Öncelikli meal seç"></select>
+          </div>
+        </div>
+        <div class="range-grid">
+          <div class="range-group">
+            <label for="arFontRange">Arapça: <span id="arFontLabel">32px</span></label>
+            <input id="arFontRange" type="range" min="22" max="52" value="32" />
+          </div>
+          <div class="range-group">
+            <label for="trFontRange">Meal: <span id="trFontLabel">16px</span></label>
+            <input id="trFontRange" type="range" min="13" max="26" value="16" />
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- AYET LİSTESİ -->
     <section id="ayahList"></section>
   </main>
+
+  <!-- ALT GEZİNME ÇUBUĞU -->
+  <div class="pager-bar">
+    <nav class="pager" aria-label="Önceki / sonraki">
+      <button id="prevBtn" type="button" aria-label="Önceki"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">Önceki</span></button>
+      <strong id="currentHeading" aria-live="polite">1. Fâtiha Sûresi</strong>
+      <button id="nextBtn" type="button" aria-label="Sonraki"><span class="lbl">Sonraki</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    </nav>
+  </div>
 
   <!-- KARŞILAMA PENCERESİ -->
   <div id="welcomeModalBackdrop" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -650,12 +821,26 @@
         <button id="closeWelcomeXBtn" type="button" aria-label="Kapat">✕</button>
       </div>
 
+      <div class="guide-steps files-guide">
+        <h3>Başlamak için: dosyaları indir ve yükle</h3>
+        <ol>
+          <li><strong>İndir:</strong> Aşağıdaki bağlantılardan Arapça ve meal JSON dosyalarını Google Drive'dan cihazına indir. Klasörü topluca indirirsen ZIP gelir; önce arşivden çıkar.</li>
+          <li><strong>Yükle:</strong> Üst çubuktaki <strong>klasör simgesine</strong> dokun. Arapça dosyaları <em>Arapça Kur'an JSON</em>, mealleri <em>Çoklu Meal Kütüphanesi</em> bölümünden seç.</li>
+          <li><strong>Sırayla:</strong> Önce Arapça, ardından istediğin kadar meal yükle. Yüklediklerin cihazında saklanır, sonra internetsiz de okuyabilirsin.</li>
+        </ol>
+        <div class="link-row">
+          <a class="link-btn" href="https://drive.google.com/drive/folders/1mNmF-UQGdRnJlPAGHjINyY74-QJqyYM5?usp=drive_link" target="_blank" rel="noopener noreferrer">Arapça JSON dosyaları ↗</a>
+          <a class="link-btn" href="https://drive.google.com/drive/folders/1hDmyn95CTHH2RNpIUsfz3jDU3SfeHzXT?usp=drive_link" target="_blank" rel="noopener noreferrer">Meal JSON dosyaları ↗</a>
+        </div>
+      </div>
+
       <div class="guide-steps">
         <h3>Kullanma Tarifi</h3>
         <ol>
-          <li><strong>Meal Dosyaları Yükleyin:</strong> <em>Dosyalar / Yedek</em> menüsünden tek veya birden fazla meal JSON/TXT dosyasını seçin. Yeni meal yüklediğinizde öncekiler silinmez; hepsi kütüphanede saklanır.</li>
+          <li><strong>Meal Dosyaları Yükleyin:</strong> üst çubuktaki klasör simgesinden (<em>Dosyalar / Yedek</em>) tek veya birden fazla meal JSON/TXT dosyasını seçin. Yeni meal yüklediğinizde öncekiler silinmez; hepsi kütüphanede saklanır.</li>
           <li><strong>Alt Alta Karşılaştırın:</strong> <em>Karşılaştırma: Alt Alta</em> modu açıkken her ayet kartında yüklediğiniz tüm mealler kaynak adıyla birlikte alt alta listelenir. İsterseniz tek bir öncelikli meal görünümüne geçebilirsiniz.</li>
           <li><strong>Arapça Metin & Arama:</strong> <code>by_page/*.json</code> Arapça dosyalarını ekleyebilir; sure, cüz veya sayfa bazında gezinebilir ve Arapça ya da meal metinlerinde anlık arama yapabilirsiniz.</li>
+          <li><strong>Kaydırarak Gezinin:</strong> Okurken ekranı sola kaydırarak sonraki, sağa kaydırarak önceki sure/cüz/sayfaya geçebilirsiniz. Alttaki oklar da aynı işi yapar.</li>
           <li><strong>Yedekleme ve Kaydetme:</strong> Belirlediğiniz ayetleri <em>Kaydet</em> ile işaretleyebilir, <em>Tam Yedek JSON İndir</em> ile tüm verilerinizi tek dosyada güvenle yedekleyebilirsiniz.</li>
         </ol>
       </div>
@@ -755,6 +940,62 @@
     let deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
+
+    const svgI = (inner) => `<svg class="i" viewBox="0 0 24 24">${inner}</svg>`;
+    const ICONS = {
+      moon: svgI('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+      sun: svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+      eye: svgI('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+      eyeOff: svgI('<path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5.6 19 2 12 2 12a18.5 18.5 0 0 1 4.1-5.1M9.9 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22M14.1 14.1a3 3 0 1 1-4.2-4.2"/>')
+    };
+
+    function escRe(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+    // HTML etiketlerine ve &varlık; kodlarına dokunmadan yalnızca metin parçalarını işler
+    function mapTextParts(html, fn) {
+      return String(html).split(/(<[^>]*>|&#?[a-z0-9]+;)/gi).map((part, i) => (i % 2 ? part : fn(part))).join("");
+    }
+
+    function hlPlain(text, q) {
+      if (!q || !text) return text;
+      const re = new RegExp(escRe(q), "gi");
+      return mapTextParts(text, (part) => part.replace(re, (m) => `<mark class="hl">${m}</mark>`));
+    }
+
+    // Harekeler/şekil farkları yok sayılarak Arapça eşleşmeyi orijinal metinde işaretler
+    function hlArabic(text, qNorm) {
+      if (!qNorm || !text) return text;
+      return mapTextParts(text, (part) => {
+        const norm = [];
+        const map = [];
+        for (let i = 0; i < part.length; i++) {
+          const ch = part[i];
+          const n = /\s/.test(ch) ? " " : normalizeArabicForSearch(ch);
+          if (!n) continue;
+          for (const c of n) { norm.push(c); map.push(i); }
+        }
+        const ns = norm.join("");
+        let pos = 0, last = 0, out = "", k;
+        while ((k = ns.indexOf(qNorm, pos)) >= 0) {
+          const start = map[k];
+          let end = map[k + qNorm.length - 1] + 1;
+          while (end < part.length && !/\s/.test(part[end]) && !normalizeArabicForSearch(part[end])) end++;
+          out += part.slice(last, start) + `<mark class="hl">${part.slice(start, end)}</mark>`;
+          last = end;
+          pos = k + qNorm.length;
+        }
+        return out + part.slice(last);
+      });
+    }
+
+    function scrollToList() {
+      requestAnimationFrame(() => {
+        const el = $("ayahList");
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      });
+    }
 
     function showToast(msg) {
       const t = $("toast");
@@ -1165,9 +1406,18 @@
       document.documentElement.style.setProperty("--tr-size", `${state.trFont}px`);
       $("arFontLabel").textContent = `${state.arFont}px`;
       $("trFontLabel").textContent = `${state.trFont}px`;
-      $("themeBtn").textContent = state.theme === "dark" ? "Açık Tema" : "Koyu Tema";
-      $("toggleMealBtn").textContent = state.showMeal ? "Meal: Açık" : "Meal: Kapalı";
-      $("compareToggleBtn").textContent = state.compareAllMeals ? "Karşılaştırma: Alt Alta" : "Karşılaştırma: Tek Meal";
+      const themeText = state.theme === "dark" ? "Açık tema" : "Koyu tema";
+      $("themeIco").innerHTML = state.theme === "dark" ? ICONS.sun : ICONS.moon;
+      $("themeLbl").textContent = themeText;
+      $("themeBtn").title = themeText;
+      $("themeBtn").setAttribute("aria-label", themeText);
+      const mealText = state.showMeal ? "Meal açık" : "Meal kapalı";
+      $("mealIco").innerHTML = state.showMeal ? ICONS.eye : ICONS.eyeOff;
+      $("mealLbl").textContent = mealText;
+      $("toggleMealBtn").title = mealText;
+      $("toggleMealBtn").setAttribute("aria-label", mealText);
+      $("toggleMealBtn").setAttribute("aria-pressed", String(state.showMeal));
+      $("compareToggleBtn").textContent = state.compareAllMeals ? "Tüm mealler alt alta" : "Yalnız öncelikli meal";
       $("compareToggleBtn").classList.toggle("active-tab", state.compareAllMeals);
     }
 
@@ -1235,7 +1485,7 @@
         return `
           <div class="meal-entry-row ${isPrimary ? "active-meal-row" : ""}">
             <span class="translation-source">${m.name}${isPrimary ? " • Öncelikli" : ""}</span><br>
-            ${text ? text : `<span style="color:var(--muted); font-style:italic;">Bu mealde bu ayet kaydı bulunamadı.</span>`}
+            ${text ? hlPlain(text, state.search.trim()) : `<span style="color:var(--muted); font-style:italic;">Bu mealde bu ayet kaydı bulunamadı.</span>`}
           </div>`;
       }).join("");
 
@@ -1251,6 +1501,7 @@
       const totalVersesInActive = activeMeal ? Object.keys(activeMeal.map || {}).length : 0;
 
       $("savedCount").textContent = String(saved.size);
+      $("savedCount").classList.toggle("zero", saved.size === 0);
       $("datasetStats").textContent =
         `Yüklü Arapça Ayet: ${state.arabicAyahs.length} • Kayıtlı Meal: ${state.meals.length} (Öncelikli: ${activeMeal ? activeMeal.name : "Yok"}, ${totalVersesInActive} ayet)`;
 
@@ -1273,6 +1524,11 @@
         $("currentHeading").textContent = `Sayfa ${state.page}`;
       }
 
+      const atFirst = state.mode === "surah" ? state.surah <= 1 : state.mode === "juz" ? state.juz <= 1 : state.page <= 1;
+      const atLast = state.mode === "surah" ? state.surah >= 114 : state.mode === "juz" ? state.juz >= 30 : state.page >= 604;
+      $("prevBtn").disabled = state.showSavedOnly || atFirst;
+      $("nextBtn").disabled = state.showSavedOnly || atLast;
+
       const ayahs = getFilteredAyahs();
       const container = $("ayahList");
 
@@ -1284,6 +1540,9 @@
           </div>`;
         return;
       }
+
+      const rawSearch = state.search.trim();
+      const qArNorm = /[\u0600-\u06FF]/.test(rawSearch) ? normalizeArabicForSearch(rawSearch) : "";
 
       container.innerHTML = ayahs.map((a) => {
         const key = ayahKey(a.surah, a.ayah);
@@ -1299,9 +1558,9 @@
                 <span class="chip">${a.juz || 1}. Cüz</span>
                 ${a.sajda ? `<span class="chip">Secde</span>` : ""}
               </div>
-              <button data-save-key="${key}">${isSaved ? "★ Kaydedildi" : "☆ Kaydet"}</button>
+              <button class="save-btn ${isSaved ? "on" : ""}" data-save-key="${key}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Kaydı kaldır" : "Ayeti kaydet"}"><span aria-hidden="true">${isSaved ? "★" : "☆"}</span><span class="lbl">${isSaved ? "Kaydedildi" : "Kaydet"}</span></button>
             </div>
-            <div class="arabic-text">${a.text_unicode || a.text || ""}</div>
+            <div class="arabic-text">${hlArabic(a.text_unicode || a.text || "", qArNorm)}</div>
             ${renderAyahMealsHtml(key)}
           </article>`;
       }).join("");
@@ -1363,6 +1622,35 @@
           showToast("Tarayıcı menüsünden 'Ana ekrana ekle' veya 'Uygulamayı yükle' seçeneğini kullanabilirsiniz.");
         }
       }
+    });
+
+    // Sola/sağa kaydırarak sure (veya cüz/sayfa) değiştirme
+    (function setupSwipeNav() {
+      let sx = 0, sy = 0, st = 0, tracking = false;
+      document.addEventListener("touchstart", (e) => {
+        tracking = false;
+        if (e.touches.length !== 1) return;
+        if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+        if ($("welcomeModalBackdrop").classList.contains("open")) return;
+        if (e.target.closest("input, select, textarea, .drawer, .topbar, .pager-bar")) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+        tracking = true;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Date.now() - st > 700) return;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+        const btn = dx < 0 ? $("nextBtn") : $("prevBtn");
+        if (!btn.disabled) btn.click();
+      }, { passive: true });
+    })();
+
+    $("tuneBtn").addEventListener("click", () => {
+      const open = $("viewSettings").classList.toggle("open");
+      $("tuneBtn").setAttribute("aria-expanded", String(open));
     });
 
     $("toggleFilesBtn").addEventListener("click", () => {
@@ -1453,6 +1741,7 @@
       populateSelectors();
       await savePrefsToStorage();
       render();
+      scrollToList();
     });
 
     $("nextBtn").addEventListener("click", async () => {
@@ -1462,6 +1751,7 @@
       populateSelectors();
       await savePrefsToStorage();
       render();
+      scrollToList();
     });
 
     $("arabicFileInput").addEventListener("change", async (e) => {
