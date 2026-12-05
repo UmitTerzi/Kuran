@@ -14,6 +14,7 @@ Uygulamayı açın ve okumaya başlayın. Arapça metin ve meal uygulamanın iç
 - **Çevrimdışı çalışır:** İlk açılıştan sonra internet olmadan da kullanılabilir.
 - **Telefona kurulur:** PWA olduğu için ana ekrana eklenir, uygulama gibi açılır.
 - **Üç farklı gezinme:** Sure, cüz (30) veya sayfa (604) bazında okuyun. Ekranı sola/sağa kaydırarak ya da alttaki oklarla ilerleyin.
+- **Okuma odağını korur:** Bir ayete dokunarak seçin. Sure, Cüz veya Sayfa sekmesine geçtiğinizde seçtiğiniz ayetin suresi, cüzü ya da sayfası açılır ve liste o ayete kayar. Ayet seçmediyseniz ekrandaki ilk ayet esas alınır. Seçim, bir sonraki oturumda da hatırlanır.
 - **Arama:** Arapça metinde (harekeler ve yazım farkları yok sayılarak) veya meallerde anlık arama yapın. Eşleşmeler vurgulanır.
 - **Kaydet ★:** Ayetin üstündeki yıldızla ayetleri işaretleyin, üst menüden yalnızca kaydettiklerinizi görün.
 - **Paylaş:** Ayetin Arapçasını, mealini ve kaynağını arkadaşlarınıza gönderin. Telefonda cihazın paylaşım menüsü açılır, desteklemeyen tarayıcılarda metin panoya kopyalanır.
@@ -26,7 +27,7 @@ Uygulamayı açın ve okumaya başlayın. Arapça metin ve meal uygulamanın iç
 1. Uygulamayı açın. Açılış penceresindeki **Okumaya Başla** düğmesine dokunun.
 2. **Sure / Cüz / Sayfa** sekmelerinden gezinme türünü seçin.
 3. Arama kutusuna Arapça veya Türkçe bir kelime yazarak arayın.
-4. Ayetin üstündeki **☆** ile kaydedin, **paylaş** simgesiyle gönderin.
+4. Bir ayete dokunup seçin; sekme değiştirince o ayet kaybolmaz. Ayetin üstündeki **☆** ile kaydedin, **paylaş** simgesiyle gönderin.
 5. Telefonunuza kurmak için açılış penceresindeki **Uygulamayı Kaydet** düğmesini kullanın. Düğme çalışmazsa tarayıcı menüsünden *Ana ekrana ekle* veya *Uygulamayı yükle* seçeneğini kullanın.
 
 ### Başka meal eklemek
