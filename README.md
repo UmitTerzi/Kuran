@@ -72,18 +72,3 @@ icons/          Uygulama simgeleri
 ```
 
 Derleme veya bağımlılık yoktur. Arayüz yazı tipleri (Inter, Scheherazade New) Google Fonts'tan yüklenir. İnternet yokken sistem yazı tipleri kullanılır.
-
-## GitHub Pages ile yayınlama
-
-1. Dosyaları bir GitHub deposuna yükleyin.
-2. **Settings → Pages** bölümünde kaynak olarak ana dalı (`main`) ve `/ (root)` klasörünü seçin.
-3. Birkaç dakika sonra uygulama `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde yayında olur.
-
-Güncelleme yaparken `sw.js` içindeki `CACHE_NAME` sürümünü (`kuran-meal-pwa-v3` gibi) artırın. Böylece kullanıcıların cihazındaki eski önbellek yenilenir.
-
-Yerelde denemek için `index.html` dosyasını tarayıcıda açmanız yeterlidir. Service worker ve "uygulamayı kaydet" özelliği yalnızca `https` veya `localhost` üzerinden çalışır.
-
-## Notlar
-
-- Meal metinlerinin hakları ilgili yayıncı ve kurumlara aittir. Depoyu yayımlamadan önce kullandığınız Arapça metin ve meal kaynaklarının kullanım koşullarını kontrol edip bu bölüme kaynak bilgisini ekleyin.
-- Hata veya öneri için depoda bir *issue* açabilirsiniz.
